@@ -1,0 +1,82 @@
+content:
+  - name: website-pages
+    label: Website Pages
+    type: group
+    items:
+      - name: home
+        label: Home Page
+        type: file
+        path: index.html
+        format: code
+
+      - name: about
+        label: About Us
+        type: file
+        path: about.html
+        format: code
+
+      - name: academy
+        label: Academy
+        type: file
+        path: academy.html
+        format: code
+
+      - name: cosmetology
+        label: Cosmetology
+        type: file
+        path: cosmetology.html
+        format: code
+
+      - name: appointment
+        label: Appointment
+        type: file
+        path: appointment.html
+        format: code
+
+      - name: contact
+        label: Contact
+        type: file
+        path: contact.html
+        format: code
+
+      - name: course-enquiry
+        label: Course Enquiry
+        type: file
+        path: course-enquiry.html
+        format: code
+
+      - name: services
+        label: Therapy & Massage Pages
+        type: collection
+        path: services
+        format: code
+
+      - name: privacy
+        label: Privacy Policy
+        type: file
+        path: privacy-policy.html
+        format: code
+
+      - name: refund
+        label: Refund Policy
+        type: file
+        path: refund-policy.html
+        format: code
+
+      - name: terms
+        label: Terms & Conditions
+        type: file
+        path: terms.html
+        format: code
+
+      - name: styles
+        label: Website Design
+        type: file
+        path: styles.css
+        format: code
+
+      - name: scripts
+        label: Website Functions
+        type: file
+        path: script.js
+        format: code
