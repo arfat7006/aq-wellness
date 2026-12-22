@@ -1,15 +1,66 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#23483e"><meta name="description" content="AQ Wellness & Aesthetics Centre in Lar, Ganderbal. Traditional and complementary wellness therapies, massage and beauty courses."><title>Admin Dashboard | AQ Wellness & Aesthetics Centre</title><link rel="stylesheet" href="styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">AQ</span><span><b>AQ Wellness</b><small>& Aesthetics Centre</small></span></a><button class="menu-toggle" aria-label="Open menu" onclick="document.body.classList.toggle('nav-open')">☰</button><nav><a href="index.html">Home</a><a href="index.html#services">Therapies</a><a href="cosmetology.html">Cosmetology & Makeup</a><a href="academy.html">Training Partner</a><a href="about.html">About</a><a href="contact.html">Contact</a><a class="nav-cta" href="appointment.html">Book Appointment</a></nav></header><main><section class="page-hero"><div class="eyebrow">Private area</div><h1>Appointment Admin Dashboard</h1><p>Admin sign-in is required. Connect Supabase and create an authorised admin user before using this page.</p></section><section class="admin-wrap"><div id="login-panel" class="course-card"><h2>Admin Login</h2><form id="login-form" class="form"><div class="field full"><label>Email</label><input name="email" type="email" required></div><div class="field full"><label>Password</label><input name="password" type="password" required></div><button class="btn" type="submit">Sign In</button></form><p id="login-status" class="small"></p></div><div id="dashboard" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Appointment Requests</h2><button class="btn" id="logout">Sign Out</button></div><p class="small" id="dash-status"></p><div class="table-wrap"><table><thead><tr><th>Date received</th><th>Client</th><th>Phone</th><th>Service</th><th>Preferred date</th><th>Time</th><th>Status</th></tr></thead><tbody id="requests"></tbody></table></div></div><div class="notice" style="margin-top:25px">Security note: the dashboard requires Supabase Auth and database row-level security. Do not publish service-role keys in website files.</div></section></main>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#23483e"><title>Appointment Admin | AQ Wellness & Aesthetics Centre</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.admin-wrap{max-width:1200px;margin:0 auto;padding:36px 20px}.admin-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0}.admin-filters{display:flex;gap:10px;flex-wrap:wrap}.admin-filters input,.admin-filters select{padding:10px;border:1px solid #cbd5d0;border-radius:8px;background:#fff}.admin-table{width:100%;border-collapse:collapse;min-width:980px}.admin-table th,.admin-table td{padding:12px;border-bottom:1px solid #e4e9e6;text-align:left;vertical-align:top}.admin-table th{background:#f2f6f3}.admin-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-actions button{border:0;border-radius:6px;padding:7px 9px;cursor:pointer;font-size:12px}.act-confirm{background:#d8eee0}.act-reject{background:#f8dddd}.act-reschedule{background:#e3e9f7}.act-archive{background:#ececec}.status-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf1ee;font-size:12px}.admin-note{background:#f6f8f6;padding:12px;border-radius:8px;margin:14px 0}.danger-text{color:#9b2c2c}
+</style></head>
+<body>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">AQ</span><span><b>AQ Wellness</b><small>& Aesthetics Centre</small></span></a><button class="menu-toggle" aria-label="Open menu" onclick="document.body.classList.toggle('nav-open')">☰</button><nav><a href="index.html">Home</a><a href="index.html#services">Therapies</a><a href="cosmetology.html">Cosmetology & Makeup</a><a href="academy.html">Training Partner</a><a href="about.html">About</a><a href="contact.html">Contact</a><a class="nav-cta" href="appointment.html">Book Appointment</a></nav></header>
+<main><section class="page-hero"><div class="eyebrow">Private area</div><h1>Appointment Admin Dashboard</h1><p>Sign in with the clinic admin account to manage appointment requests.</p></section>
+<section class="admin-wrap">
+<div id="login-panel" class="course-card"><h2>Admin Login</h2><form id="login-form" class="form"><div class="field full"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div><div class="field full"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Sign In</button></form><p id="login-status" class="small" role="status"></p></div>
+<div id="dashboard" hidden><div class="admin-toolbar"><div><h2>Appointment Requests</h2><p class="small" id="dash-status" aria-live="polite"></p></div><button class="btn" id="logout" type="button">Sign Out</button></div>
+<div class="admin-filters"><input id="search" type="search" placeholder="Search client, phone or service"><select id="status-filter"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Rejected</option><option>Rescheduled</option><option>Archived</option></select><button class="btn" id="refresh" type="button">Refresh</button></div>
+<div class="admin-note small">Use <b>Archive</b> to hide an old request without permanently deleting the record. Rescheduling updates the preferred date and time stored for that request.</div>
+<div class="table-wrap"><table class="admin-table"><thead><tr><th>Received</th><th>Client</th><th>Phone</th><th>Service</th><th>Appointment date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="requests"><tr><td colspan="8">Loading…</td></tr></tbody></table></div>
+</div><div class="notice" style="margin-top:25px">Security: access is restricted by Supabase Row Level Security. Never add a service-role key to website files.</div>
+</section></main>
+<footer class="footer"><div><a class="brand brand-light" href="index.html"><span class="brand-mark">AQ</span><span><b>AQ Wellness</b><small>& Aesthetics Centre</small></span></a><p>Wellness, traditional and complementary therapies in Lar, Ganderbal.</p></div><div><b>Visit Us</b><p>1st Floor, Lar Bypass, Near Tehsil Office,<br>Lar, Ganderbal, Jammu & Kashmir – 191131</p><p>Every day · 8:00 AM – 7:00 PM</p></div><div><b>Contact</b><p><a href="tel:9622419388">9622419388</a><br><a href="tel:7006265422">7006265422</a></p><a href="https://wa.me/919622419388" target="_blank" rel="noopener">WhatsApp us</a></div><div class="footer-links"><a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund Policy</a> · <a href="terms.html">Terms</a> · <a href="admin.html">Admin</a></div><div class="footer-bottom"><span>© <span id="year"></span> AQ Wellness & Aesthetics Centre</span><span>Powered by AQ Wellness</span></div></footer>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="script.js"></script>
 <script>
-let sb=null;
+let adminClient=null, allRequests=[];
+const $=s=>document.querySelector(s);
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showLoginMessage(msg){$('#login-status').textContent=msg;}
 document.addEventListener('DOMContentLoaded',async()=>{
  const cfg=window.AQ_CONFIG||{};
- const status=document.querySelector('#login-status');
- if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){status.textContent='Database is not configured yet. Follow README.md and supabase-setup.sql first.';return;}
- sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
- document.querySelector('#login-form').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target).entries());const {error}=await sb.auth.signInWithPassword({email:d.email,password:d.password});if(error){status.textContent=error.message;return;}await loadRequests();});
- document.querySelector('#logout').addEventListener('click',async()=>{await sb.auth.signOut();document.querySelector('#dashboard').hidden=true;document.querySelector('#login-panel').hidden=false;});
- const {data:{session}}=await sb.auth.getSession();if(session)await loadRequests();
- async function loadRequests(){const {data,error}=await sb.from('appointment_requests').select('*').order('created_at',{ascending:false}).limit(200);if(error){status.textContent=error.message;return;}document.querySelector('#login-panel').hidden=true;document.querySelector('#dashboard').hidden=false;document.querySelector('#dash-status').textContent=`Showing latest ${data.length} requests. Contact clients to confirm manually.`;document.querySelector('#requests').innerHTML=data.map(r=>`<tr><td>${new Date(r.created_at).toLocaleString()}</td><td>${esc(r.name)}</td><td>${esc(r.phone)}</td><td>${esc(r.service)}</td><td>${esc(r.preferred_date)}</td><td>${esc(r.preferred_time)}</td><td>${esc(r.status||'Pending')}</td></tr>`).join('');}
- function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){showLoginMessage('Database configuration missing. Keep config.js in the website root and check its Supabase settings.');return;}
+ adminClient=window.supabase.createClient(String(cfg.supabaseUrl).trim().replace(/\/+$/,''),String(cfg.supabaseAnonKey).trim());
+ $('#login-form').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));showLoginMessage('Signing in…');const {error}=await adminClient.auth.signInWithPassword({email:d.email,password:d.password});if(error){showLoginMessage(error.message);return;}await loadRequests();});
+ $('#logout').addEventListener('click',async()=>{await adminClient.auth.signOut();$('#dashboard').hidden=true;$('#login-panel').hidden=false;showLoginMessage('You have signed out.');});
+ $('#refresh').addEventListener('click',loadRequests);$('#search').addEventListener('input',renderRequests);$('#status-filter').addEventListener('change',renderRequests);
+ const {data:{session},error}=await adminClient.auth.getSession();if(error){showLoginMessage(error.message);return;}if(session)await loadRequests();
 });
-</script><footer class="footer"><div><a class="brand brand-light" href="index.html"><span class="brand-mark">AQ</span><span><b>AQ Wellness</b><small>& Aesthetics Centre</small></span></a><p>Wellness, traditional and complementary therapies in Lar, Ganderbal.</p></div><div><b>Visit Us</b><p>1st Floor, Lar Bypass, Near Tehsil Office,<br>Lar, Ganderbal, Jammu & Kashmir – 191131</p><p>Every day · 8:00 AM – 7:00 PM</p></div><div><b>Contact</b><p><a href="tel:9622419388">9622419388</a><br><a href="tel:7006265422">7006265422</a></p><a href="https://wa.me/919622419388" target="_blank" rel="noopener">WhatsApp us</a></div><div class="footer-links"><a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund Policy</a> · <a href="terms.html">Terms</a> · <a href="admin.html">Admin</a></div><div class="footer-bottom"><span>© <span id="year"></span> AQ Wellness & Aesthetics Centre</span><span>Powered by AQ Wellness</span></div></footer><script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="script.js"></script></body></html>
+async function loadRequests(){
+ $('#dash-status').textContent='Loading appointment requests…';
+ const {data,error}=await adminClient.from('appointment_requests').select('*').order('created_at',{ascending:false}).limit(500);
+ if(error){$('#dash-status').textContent='Could not load requests: '+error.message;return;}
+ allRequests=data||[];$('#login-panel').hidden=true;$('#dashboard').hidden=false;$('#dash-status').textContent=`${allRequests.length} appointment request(s) loaded.`;renderRequests();
+}
+function renderRequests(){
+ const q=$('#search').value.trim().toLowerCase(), f=$('#status-filter').value;
+ const rows=allRequests.filter(r=>(!f||(r.status||'Pending')===f)&&(!q||[r.name,r.phone,r.service].some(x=>String(x||'').toLowerCase().includes(q))));
+ $('#requests').innerHTML=rows.length?rows.map(r=>{const st=r.status||'Pending';return `<tr><td>${escapeHtml(r.created_at?new Date(r.created_at).toLocaleString():'')}</td><td>${escapeHtml(r.name)}</td><td><a href="tel:${escapeHtml(r.phone)}">${escapeHtml(r.phone)}</a></td><td>${escapeHtml(r.service)}</td><td>${escapeHtml(r.preferred_date)}</td><td>${escapeHtml(r.preferred_time)}</td><td><span class="status-pill">${escapeHtml(st)}</span></td><td><div class="admin-actions"><button class="act-confirm" data-action="Confirmed" data-id="${r.id}">Confirm</button><button class="act-reject" data-action="Rejected" data-id="${r.id}">Reject</button><button class="act-reschedule" data-action="Reschedule" data-id="${r.id}">Reschedule</button><button class="act-archive" data-action="Archived" data-id="${r.id}">Archive</button></div></td></tr>`;}).join(''):'<tr><td colspan="8">No matching appointment requests.</td></tr>';
+ $('#requests').querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>handleAction(b.dataset.action,b.dataset.id)));
+}
+async function handleAction(action,id){
+ const row=allRequests.find(r=>String(r.id)===String(id));if(!row)return;
+ let update={};
+ if(action==='Reschedule'){
+  const date=prompt('New appointment date (YYYY-MM-DD):',row.preferred_date||'');if(date===null)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Please enter date as YYYY-MM-DD.');return;}
+  const time=prompt('New appointment time (e.g. 14:30):',row.preferred_time||'');if(time===null)return;
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){alert('Please enter time in 24-hour HH:MM format.');return;}
+  update={preferred_date:date,preferred_time:time,status:'Rescheduled'};
+ }else{
+  const label=action==='Archived'?'archive this request':action.toLowerCase()+' this appointment';if(!confirm(`Are you sure you want to ${label}?`))return;update={status:action};
+ }
+ const {error}=await adminClient.from('appointment_requests').update(update).eq('id',row.id);
+ if(error){alert('Update failed: '+error.message+'\nCheck that the admin security SQL has been run in Supabase.');return;}
+ await loadRequests();
+}
+</script></body></html>
