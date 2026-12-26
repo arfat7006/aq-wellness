@@ -7,6 +7,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 .admin-wrap{max-width:1200px;margin:0 auto;padding:36px 20px}.admin-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0}.admin-filters{display:flex;gap:10px;flex-wrap:wrap}.admin-filters input,.admin-filters select{padding:10px;border:1px solid #cbd5d0;border-radius:8px;background:#fff}.admin-table{width:100%;border-collapse:collapse;min-width:980px}.admin-table th,.admin-table td{padding:12px;border-bottom:1px solid #e4e9e6;text-align:left;vertical-align:top}.admin-table th{background:#f2f6f3}.admin-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-actions button{border:0;border-radius:6px;padding:7px 9px;cursor:pointer;font-size:12px}.act-confirm{background:#d8eee0}.act-reject{background:#f8dddd}.act-reschedule{background:#e3e9f7}.act-archive{background:#ececec}.status-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf1ee;font-size:12px}.admin-note{background:#f6f8f6;padding:12px;border-radius:8px;margin:14px 0}.danger-text{color:#9b2c2c}
+.manage-modal[hidden]{display:none}.manage-modal{position:fixed;inset:0;z-index:9999;background:rgba(12,25,20,.58);display:flex;align-items:center;justify-content:center;padding:18px}
+.manage-dialog{background:#fff;width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:14px;padding:24px;box-shadow:0 18px 60px rgba(0,0,0,.25)}
+.manage-dialog h2{margin:0 0 8px}.manage-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.manage-grid label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}.manage-grid input,.manage-grid select{width:100%;padding:11px;border:1px solid #cbd5d0;border-radius:8px;background:#fff}.manage-field{margin:10px 0}.manage-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}.manage-actions button{padding:10px 16px;border:0;border-radius:8px;cursor:pointer}.manage-cancel{background:#e9eeeb}.manage-save{background:#23483e;color:#fff}
+@media(max-width:600px){.manage-grid{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">AQ</span><span><b>AQ Wellness</b><small>& Aesthetics Centre</small></span></a><button class="menu-toggle" aria-label="Open menu" onclick="document.body.classList.toggle('nav-open')">☰</button><nav><a href="index.html">Home</a><a href="index.html#services">Therapies</a><a href="cosmetology.html">Cosmetology & Makeup</a><a href="academy.html">Training Partner</a><a href="about.html">About</a><a href="contact.html">Contact</a><a class="nav-cta" href="appointment.html">Book Appointment</a></nav></header>
@@ -14,15 +18,33 @@
 <section class="admin-wrap">
 <div id="login-panel" class="course-card"><h2>Admin Login</h2><form id="login-form" class="form"><div class="field full"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div><div class="field full"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Sign In</button></form><p id="login-status" class="small" role="status"></p></div>
 <div id="dashboard" hidden><div class="admin-toolbar"><div><h2>Appointment Requests</h2><p class="small" id="dash-status" aria-live="polite"></p></div><button class="btn" id="logout" type="button">Sign Out</button></div>
-<div class="admin-filters"><input id="search" type="search" placeholder="Search client, phone or service"><select id="status-filter"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Rejected</option><option>Rescheduled</option><option>Archived</option></select><button class="btn" id="refresh" type="button">Refresh</button></div>
+<div class="admin-filters"><input id="search" type="search" placeholder="Search client, phone or service"><select id="status-filter"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Rejected</option><option>Rescheduled</option><option>Completed</option><option>Cancelled</option><option>Archived</option></select><button class="btn" id="refresh" type="button">Refresh</button></div>
 <div class="admin-note small">Use <b>Archive</b> to hide an old request without permanently deleting the record. Rescheduling updates the preferred date and time stored for that request.</div>
 <div class="table-wrap"><table class="admin-table"><thead><tr><th>Received</th><th>Client</th><th>Phone</th><th>Service</th><th>Appointment date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="requests"><tr><td colspan="8">Loading…</td></tr></tbody></table></div>
-</div><div class="notice" style="margin-top:25px">Security: access is restricted by Supabase Row Level Security. Never add a service-role key to website files.</div>
+</div>
+<div id="manage-modal" class="manage-modal" hidden role="dialog" aria-modal="true" aria-labelledby="manage-title">
+ <div class="manage-dialog">
+  <h2 id="manage-title">Manage Appointment</h2>
+  <p class="small" id="manage-client-summary"></p>
+  <form id="manage-form">
+   <div class="manage-grid">
+    <div class="manage-field"><label for="manage-name">Client name</label><input id="manage-name" readonly></div>
+    <div class="manage-field"><label for="manage-phone">Phone</label><input id="manage-phone" readonly></div>
+    <div class="manage-field"><label for="manage-service">Service</label><input id="manage-service" readonly></div>
+    <div class="manage-field"><label for="manage-date">Appointment date</label><input id="manage-date" type="date" required></div>
+    <div class="manage-field"><label for="manage-time">Appointment time</label><input id="manage-time" type="time" required></div>
+    <div class="manage-field"><label for="manage-status">Status</label><select id="manage-status"><option>Pending</option><option>Confirmed</option><option>Rejected</option><option>Rescheduled</option><option>Completed</option><option>Cancelled</option><option>Archived</option></select></div>
+   </div>
+   <div class="manage-actions"><button type="button" class="manage-cancel" id="manage-close">Close</button><button type="submit" class="manage-save">Save Changes</button></div>
+  </form>
+ </div>
+</div>
+<div class="notice" style="margin-top:25px">Security: access is restricted by Supabase Row Level Security. Never add a service-role key to website files.</div>
 </section></main>
 <footer class="footer"><div><a class="brand brand-light" href="index.html"><span class="brand-mark">AQ</span><span><b>AQ Wellness</b><small>& Aesthetics Centre</small></span></a><p>Wellness, traditional and complementary therapies in Lar, Ganderbal.</p></div><div><b>Visit Us</b><p>1st Floor, Lar Bypass, Near Tehsil Office,<br>Lar, Ganderbal, Jammu & Kashmir – 191131</p><p>Every day · 8:00 AM – 7:00 PM</p></div><div><b>Contact</b><p><a href="tel:9622419388">9622419388</a><br><a href="tel:7006265422">7006265422</a></p><a href="https://wa.me/919622419388" target="_blank" rel="noopener">WhatsApp us</a></div><div class="footer-links"><a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund Policy</a> · <a href="terms.html">Terms</a> · <a href="admin.html">Admin</a></div><div class="footer-bottom"><span>© <span id="year"></span> AQ Wellness & Aesthetics Centre</span><span>Powered by AQ Wellness</span></div></footer>
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="script.js"></script>
 <script>
-let adminClient=null, allRequests=[];
+let adminClient=null, allRequests=[], managingRequestId=null;
 const adminSelect=s=>document.querySelector(s);
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function showLoginMessage(msg){adminSelect('#login-status').textContent=msg;}
@@ -66,17 +88,45 @@ function renderRequests(){
  }).join(''):'<tr><td colspan="8">No matching appointment requests.</td></tr>';
  adminSelect('#requests').querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>handleAction(b.dataset.action,b.dataset.id)));
 }
+function openManageAppointment(row){
+ managingRequestId=row.id;
+ adminSelect('#manage-client-summary').textContent=`Appointment request #${row.id}`;
+ adminSelect('#manage-name').value=row.name||'';
+ adminSelect('#manage-phone').value=row.phone||'';
+ adminSelect('#manage-service').value=row.service||'';
+ adminSelect('#manage-date').value=String(row.preferred_date||'').slice(0,10);
+ adminSelect('#manage-time').value=String(row.preferred_time||'').slice(0,5);
+ adminSelect('#manage-status').value=row.status||'Pending';
+ adminSelect('#manage-modal').hidden=false;
+}
+function closeManageAppointment(){
+ adminSelect('#manage-modal').hidden=true;
+ managingRequestId=null;
+}
+adminSelect('#manage-close').addEventListener('click',closeManageAppointment);
+adminSelect('#manage-modal').addEventListener('click',e=>{if(e.target===adminSelect('#manage-modal'))closeManageAppointment();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!adminSelect('#manage-modal').hidden)closeManageAppointment();});
+adminSelect('#manage-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(managingRequestId===null)return;
+ const date=adminSelect('#manage-date').value;
+ const time=adminSelect('#manage-time').value;
+ const status=adminSelect('#manage-status').value;
+ if(!date||!time){alert('Please enter appointment date and time.');return;}
+ const saveButton=adminSelect('#manage-form').querySelector('button[type="submit"]');
+ saveButton.disabled=true;saveButton.textContent='Saving…';
+ const {error}=await adminClient.from('appointment_requests').update({preferred_date:date,preferred_time:time,status}).eq('id',managingRequestId);
+ saveButton.disabled=false;saveButton.textContent='Save Changes';
+ if(error){alert('Could not save appointment: '+error.message);return;}
+ closeManageAppointment();
+ await loadRequests();
+});
 async function handleAction(action,id){
  const row=allRequests.find(r=>String(r.id)===String(id));if(!row)return;
  let update={};
  if(action==='Manage'){
-  const choice=prompt('Manage appointment:\n1 = Reschedule\n2 = Mark Completed\n3 = Cancel appointment\n4 = Archive request\n\nEnter 1, 2, 3 or 4:');
-  if(choice===null)return;
-  if(choice==='1')action='Reschedule';
-  else if(choice==='2')action='Completed';
-  else if(choice==='3')action='Cancelled';
-  else if(choice==='4')action='Archived';
-  else {alert('Please enter 1, 2, 3 or 4.');return;}
+  openManageAppointment(row);
+  return;
  }
  if(action==='Reschedule'){
   const date=prompt('New appointment date (YYYY-MM-DD):',row.preferred_date||'');if(date===null)return;
