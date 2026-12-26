@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
  adminSelect('#refresh').addEventListener('click',loadRequests);adminSelect('#search').addEventListener('input',renderRequests);adminSelect('#status-filter').addEventListener('change',renderRequests);
  const {data:{session},error}=await adminClient.auth.getSession();if(error){showLoginMessage(error.message);return;}if(session)await loadRequests();
 });
-async function loadRequests(){
+ loadRequests(){
  adminSelect('#dash-status').textContent='Loading appointment requests…';
  const {data,error}=await adminClient.from('appointment_requests').select('*').order('created_at',{ascending:false}).limit(500);
  if(error){adminSelect('#dash-status').textContent='Could not load requests: '+error.message;return;}
@@ -215,26 +215,39 @@ adminSelect('#manage-form').addEventListener('submit',async e=>{
  closeManageAppointment();
  await loadRequests();
 });
-async function handleAction(action,id){
- const row=allRequests.find(r=>String(r.id)===String(id));if(!row)return;
- let update={};
- if(action==='Manage'){
-  openManageAppointment(row);
-  return;
- }
- if(action==='Reschedule'){
-  const date=prompt('New appointment date (YYYY-MM-DD):',row.preferred_date||'');if(date===null)return;
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Please enter date as YYYY-MM-DD.');return;}
-  const time=prompt('New appointment time (24-hour HH:MM):',row.preferred_time||'');if(time===null)return;
-  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){alert('Please enter time in 24-hour HH:MM format.');return;}
-  update={preferred_date:date,preferred_time:time,status:'Rescheduled'};
- }else{
-  const label=action==='Archived'?'archive this request':action==='Completed'?'mark this appointment completed':action==='Cancelled'?'cancel this appointment':action.toLowerCase()+' this appointment';
-  if(!confirm(`Are you sure you want to ${label}?`))return;
-  update={status:action};
- }
- const {error}=await adminClient.from('appointment_requests').update(update).eq('id',row.id);
- if(error){alert('Update failed: '+error.message+'\nCheck that the admin security SQL allows authenticated updates.');return;}
- await loadRequests();
+async function handleAction(action, id) {
+  const row = allRequests.find(r => String(r.id) === String(id));
+  if (!row) return;
+
+  if (action === 'Manage') {
+    openManageAppointment(row);
+    return;
+  }
+
+  if (action === 'Reschedule') {
+    openManageAppointment(row);
+    adminSelect('#manage-status').value = 'Rescheduled';
+    return;
+  }
+
+  const labels = {
+    Confirmed: 'confirm this appointment',
+    Rejected: 'reject this appointment',
+    Archived: 'archive this request'
+  };
+
+  if (!confirm(`Are you sure you want to ${labels[action] || action}?`)) return;
+
+  const { error } = await adminClient
+    .from('appointment_requests')
+    .update({ status: action })
+    .eq('id', row.id);
+
+  if (error) {
+    alert('Update failed: ' + error.message);
+    return;
+  }
+
+  await loadRequests();
 }
 </script></body></html>
