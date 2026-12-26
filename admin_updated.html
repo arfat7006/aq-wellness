@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#23483e"><title>Appointment Admin | AQ Wellness & Aesthetics Centre</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+.admin-wrap{max-width:1200px;margin:0 auto;padding:36px 20px}.admin-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:18px 0}.admin-filters{display:flex;gap:10px;flex-wrap:wrap}.admin-filters input,.admin-filters select{padding:10px;border:1px solid #cbd5d0;border-radius:8px;background:#fff}.admin-table{width:100%;border-collapse:collapse;min-width:980px}.admin-table th,.admin-table td{padding:12px;border-bottom:1px solid #e4e9e6;text-align:left;vertical-align:top}.admin-table th{background:#f2f6f3}.admin-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-actions button{border:0;border-radius:6px;padding:7px 9px;cursor:pointer;font-size:12px}.act-confirm{background:#d8eee0}.act-reject{background:#f8dddd}.act-reschedule{background:#e3e9f7}.act-archive{background:#ececec}.status-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf1ee;font-size:12px}.admin-note{background:#f6f8f6;padding:12px;border-radius:8px;margin:14px 0}.danger-text{color:#9b2c2c}
+.manage-modal[hidden]{display:none}.manage-modal{position:fixed;inset:0;z-index:9999;background:rgba(12,25,20,.58);display:flex;align-items:center;justify-content:center;padding:18px}
+.manage-dialog{background:#fff;width:min(560px,100%);max-height:90vh;overflow:auto;border-radius:14px;padding:24px;box-shadow:0 18px 60px rgba(0,0,0,.25)}
+.manage-dialog h2{margin:0 0 8px}.manage-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.manage-grid label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}.manage-grid input,.manage-grid select{width:100%;padding:11px;border:1px solid #cbd5d0;border-radius:8px;background:#fff}.manage-field{margin:10px 0}.manage-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}.manage-actions button{padding:10px 16px;border:0;border-radius:8px;cursor:pointer}.manage-cancel{background:#e9eeeb}.manage-save{background:#23483e;color:#fff}
+@media(max-width:600px){.manage-grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">AQ</span><span><b>AQ Wellness</b><small>& Aesthetics Centre</small></span></a><button class="menu-toggle" aria-label="Open menu" onclick="document.body.classList.toggle('nav-open')">☰</button><nav><a href="index.html">Home</a><a href="index.html#services">Therapies</a><a href="cosmetology.html">Cosmetology & Makeup</a><a href="academy.html">Training Partner</a><a href="about.html">About</a><a href="contact.html">Contact</a><a class="nav-cta" href="appointment.html">Book Appointment</a></nav></header>
+<main><section class="page-hero"><div class="eyebrow">Private area</div><h1>Appointment Admin Dashboard</h1><p>Sign in with the clinic admin account to manage appointment requests.</p></section>
+<section class="admin-wrap">
+<div id="login-panel" class="course-card"><h2>Admin Login</h2><form id="login-form" class="form"><div class="field full"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div><div class="field full"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Sign In</button></form><p id="login-status" class="small" role="status"></p></div>
+<div id="dashboard" hidden><div class="admin-toolbar"><div><h2>Appointment Requests</h2><p class="small" id="dash-status" aria-live="polite"></p></div><button class="btn" id="logout" type="button">Sign Out</button></div>
+<div class="admin-filters"><input id="search" type="search" placeholder="Search client, phone or service"><select id="status-filter"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Rejected</option><option>Rescheduled</option><option>Completed</option><option>Cancelled</option><option>Archived</option></select><button class="btn" id="refresh" type="button">Refresh</button></div>
+<div class="admin-note small">Use <b>Archive</b> to hide an old request without permanently deleting the record. Rescheduling updates the preferred date and time stored for that request.</div>
+<div class="table-wrap"><table class="admin-table"><thead><tr><th>Received</th><th>Client</th><th>Phone</th><th>Service</th><th>Appointment date</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="requests"><tr><td colspan="8">Loading…</td></tr></tbody></table></div>
+</div>
+<div id="manage-modal" class="manage-modal" hidden role="dialog" aria-modal="true" aria-labelledby="manage-title">
+ <div class="manage-dialog">
+  <h2 id="manage-title">Manage Appointment</h2>
+  <p class="small" id="manage-client-summary"></p>
+  <form id="manage-form">
+   <div class="manage-grid">
+    <div class="manage-field"><label for="manage-name">Client name</label><input id="manage-name" readonly></div>
+    <div class="manage-field"><label for="manage-phone">Phone</label><input id="manage-phone" readonly></div>
+    <div class="manage-field"><label for="manage-service">Service</label><input id="manage-service" readonly></div>
+    <div class="manage-field"><label for="manage-date">Appointment date</label><input id="manage-date" type="date" required></div>
+    <div class="manage-field"><label for="manage-time">Appointment time</label><input id="manage-time" type="time" required></div>
+    <div class="manage-field"><label for="manage-status">Status</label><select id="manage-status"><option>Pending</option><option>Confirmed</option><option>Rejected</option><option>Rescheduled</option><option>Completed</option><option>Cancelled</option><option>Archived</option></select></div>
+   </div>
+   <div class="manage-actions"><button type="button" class="manage-cancel" id="manage-close">Close</button><button type="submit" class="manage-save">Save Changes</button></div>
+  </form>
+ </div>
+</div>
+<div class="notice" style="margin-top:25px">Security: access is restricted by Supabase Row Level Security. Never add a service-role key to website files.</div>
+</section></main>
+<footer class="footer"><div><a class="brand brand-light" href="index.html"><span class="brand-mark">AQ</span><span><b>AQ Wellness</b><small>& Aesthetics Centre</small></span></a><p>Wellness, traditional and complementary therapies in Lar, Ganderbal.</p></div><div><b>Visit Us</b><p>1st Floor, Lar Bypass, Near Tehsil Office,<br>Lar, Ganderbal, Jammu & Kashmir – 191131</p><p>Every day · 8:00 AM – 7:00 PM</p></div><div><b>Contact</b><p><a href="tel:9622419388">9622419388</a><br><a href="tel:7006265422">7006265422</a></p><a href="https://wa.me/919622419388" target="_blank" rel="noopener">WhatsApp us</a></div><div class="footer-links"><a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund Policy</a> · <a href="terms.html">Terms</a> · <a href="admin.html">Admin</a></div><div class="footer-bottom"><span>© <span id="year"></span> AQ Wellness & Aesthetics Centre</span><span>Powered by AQ Wellness</span></div></footer>
+<script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="script.js"></script>
+<script>
+let adminClient=null, allRequests=[], managingRequestId=null;
+const adminSelect=s=>document.querySelector(s);
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function showLoginMessage(msg){adminSelect('#login-status').textContent=msg;}
+document.addEventListener('DOMContentLoaded',async()=>{
+ const cfg=window.AQ_CONFIG||{};
+ if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){showLoginMessage('Database configuration missing. Keep config.js in the website root and check its Supabase settings.');return;}
+ adminClient=window.supabase.createClient(String(cfg.supabaseUrl).trim().replace(/\/+$/,''),String(cfg.supabaseAnonKey).trim());
+ adminSelect('#login-form').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));showLoginMessage('Signing in…');const {error}=await adminClient.auth.signInWithPassword({email:d.email,password:d.password});if(error){showLoginMessage(error.message);return;}await loadRequests();});
+ adminSelect('#logout').addEventListener('click',async()=>{await adminClient.auth.signOut();adminSelect('#dashboard').hidden=true;adminSelect('#login-panel').hidden=false;showLoginMessage('You have signed out.');});
+ adminSelect('#refresh').addEventListener('click',loadRequests);adminSelect('#search').addEventListener('input',renderRequests);adminSelect('#status-filter').addEventListener('change',renderRequests);
+ const {data:{session},error}=await adminClient.auth.getSession();if(error){showLoginMessage(error.message);return;}if(session)await loadRequests();
+});
+async function loadRequests(){
+ adminSelect('#dash-status').textContent='Loading appointment requests…';
+ const {data,error}=await adminClient.from('appointment_requests').select('*').order('created_at',{ascending:false}).limit(500);
+ if(error){adminSelect('#dash-status').textContent='Could not load requests: '+error.message;return;}
+ allRequests=data||[];adminSelect('#login-panel').hidden=true;adminSelect('#dashboard').hidden=false;adminSelect('#dash-status').textContent=`${allRequests.length} appointment request(s) loaded.`;renderRequests();
+}
+function whatsappUrl(row){
+ const raw=String(row.phone||'').replace(/\D/g,'');
+ const phone=raw.length===10?'91'+raw:raw;
+ const date=String(row.preferred_date||'');
+ const time=String(row.preferred_time||'');
+ const message=`Assalamualaikum ${row.name||''},\n\nYour appointment at AQ Wellness & Aesthetics Centre is confirmed.\n\nService: ${row.service||''}\nDate: ${date}\nTime: ${time}\n\nFor any changes, please contact us at 9622419388.\nThank you.`;
+ return phone?`https://wa.me/${phone}?text=${encodeURIComponent(message)}`:'#';
+}
+function renderRequests(){
+ const q=adminSelect('#search').value.trim().toLowerCase(), f=adminSelect('#status-filter').value;
+ const rows=allRequests.filter(r=>(!f||(r.status||'Pending')===f)&&(!q||[r.name,r.phone,r.service].some(x=>String(x||'').toLowerCase().includes(q))));
+ adminSelect('#requests').innerHTML=rows.length?rows.map(r=>{
+  const st=r.status||'Pending';
+  let actions='';
+  if(st==='Pending'){
+   actions=`<button class="act-confirm" data-action="Confirmed" data-id="${r.id}">Confirm</button><button class="act-reject" data-action="Rejected" data-id="${r.id}">Reject</button><button class="act-reschedule" data-action="Reschedule" data-id="${r.id}">Reschedule</button><button class="act-archive" data-action="Archived" data-id="${r.id}">Archive</button>`;
+  }else if(st==='Confirmed'||st==='Rescheduled'){
+   actions=`<a class="btn" style="padding:7px 9px;font-size:12px" target="_blank" rel="noopener" href="${whatsappUrl(r)}">WhatsApp</a><button class="act-reschedule" data-action="Manage" data-id="${r.id}">Manage</button>`;
+  }else{
+   actions=`<button class="act-reschedule" data-action="Manage" data-id="${r.id}">Manage</button>`;
+  }
+  return `<tr><td>${escapeHtml(r.created_at?new Date(r.created_at).toLocaleString():'')}</td><td>${escapeHtml(r.name)}</td><td><a href="tel:${escapeHtml(r.phone)}">${escapeHtml(r.phone)}</a></td><td>${escapeHtml(r.service)}</td><td>${escapeHtml(r.preferred_date)}</td><td>${escapeHtml(r.preferred_time)}</td><td><span class="status-pill">${escapeHtml(st)}</span></td><td><div class="admin-actions">${actions}</div></td></tr>`;
+ }).join(''):'<tr><td colspan="8">No matching appointment requests.</td></tr>';
+ adminSelect('#requests').querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>handleAction(b.dataset.action,b.dataset.id)));
+}
+function openManageAppointment(row){
+ managingRequestId=row.id;
+ adminSelect('#manage-client-summary').textContent=`Appointment request #${row.id}`;
+ adminSelect('#manage-name').value=row.name||'';
+ adminSelect('#manage-phone').value=row.phone||'';
+ adminSelect('#manage-service').value=row.service||'';
+ adminSelect('#manage-date').value=String(row.preferred_date||'').slice(0,10);
+ adminSelect('#manage-time').value=String(row.preferred_time||'').slice(0,5);
+ adminSelect('#manage-status').value=row.status||'Pending';
+ adminSelect('#manage-modal').hidden=false;
+}
+function closeManageAppointment(){
+ adminSelect('#manage-modal').hidden=true;
+ managingRequestId=null;
+}
+adminSelect('#manage-close').addEventListener('click',closeManageAppointment);
+adminSelect('#manage-modal').addEventListener('click',e=>{if(e.target===adminSelect('#manage-modal'))closeManageAppointment();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!adminSelect('#manage-modal').hidden)closeManageAppointment();});
+adminSelect('#manage-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(managingRequestId===null)return;
+ const date=adminSelect('#manage-date').value;
+ const time=adminSelect('#manage-time').value;
+ const status=adminSelect('#manage-status').value;
+ if(!date||!time){alert('Please enter appointment date and time.');return;}
+ const saveButton=adminSelect('#manage-form').querySelector('button[type="submit"]');
+ saveButton.disabled=true;saveButton.textContent='Saving…';
+ const {error}=await adminClient.from('appointment_requests').update({preferred_date:date,preferred_time:time,status}).eq('id',managingRequestId);
+ saveButton.disabled=false;saveButton.textContent='Save Changes';
+ if(error){alert('Could not save appointment: '+error.message);return;}
+ closeManageAppointment();
+ await loadRequests();
+});
+async function handleAction(action,id){
+ const row=allRequests.find(r=>String(r.id)===String(id));if(!row)return;
+ let update={};
+ if(action==='Manage'){
+  openManageAppointment(row);
+  return;
+ }
+ if(action==='Reschedule'){
+  const date=prompt('New appointment date (YYYY-MM-DD):',row.preferred_date||'');if(date===null)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert('Please enter date as YYYY-MM-DD.');return;}
+  const time=prompt('New appointment time (24-hour HH:MM):',row.preferred_time||'');if(time===null)return;
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){alert('Please enter time in 24-hour HH:MM format.');return;}
+  update={preferred_date:date,preferred_time:time,status:'Rescheduled'};
+ }else{
+  const label=action==='Archived'?'archive this request':action==='Completed'?'mark this appointment completed':action==='Cancelled'?'cancel this appointment':action.toLowerCase()+' this appointment';
+  if(!confirm(`Are you sure you want to ${label}?`))return;
+  update={status:action};
+ }
+ const {error}=await adminClient.from('appointment_requests').update(update).eq('id',row.id);
+ if(error){alert('Update failed: '+error.message+'\nCheck that the admin security SQL allows authenticated updates.');return;}
+ await loadRequests();
+}
+</script></body></html>
