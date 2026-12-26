@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded',async()=>{
  adminSelect('#refresh').addEventListener('click',loadRequests);adminSelect('#search').addEventListener('input',renderRequests);adminSelect('#status-filter').addEventListener('change',renderRequests);
  const {data:{session},error}=await adminClient.auth.getSession();if(error){showLoginMessage(error.message);return;}if(session)await loadRequests();
 });
- loadRequests(){
+async function loadRequests(){
  adminSelect('#dash-status').textContent='Loading appointment requests…';
  const {data,error}=await adminClient.from('appointment_requests').select('*').order('created_at',{ascending:false}).limit(500);
  if(error){adminSelect('#dash-status').textContent='Could not load requests: '+error.message;return;}
