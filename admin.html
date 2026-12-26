@@ -63,13 +63,57 @@ async function loadRequests(){
  if(error){adminSelect('#dash-status').textContent='Could not load requests: '+error.message;return;}
  allRequests=data||[];adminSelect('#login-panel').hidden=true;adminSelect('#dashboard').hidden=false;adminSelect('#dash-status').textContent=`${allRequests.length} appointment request(s) loaded.`;renderRequests();
 }
-function whatsappUrl(row){
- const raw=String(row.phone||'').replace(/\D/g,'');
- const phone=raw.length===10?'91'+raw:raw;
- const date=String(row.preferred_date||'');
- const time=String(row.preferred_time||'');
- const message=`Assalamualaikum ${row.name||''},\n\nYour appointment at AQ Wellness & Aesthetics Centre is confirmed.\n\nService: ${row.service||''}\nDate: ${date}\nTime: ${time}\n\nFor any changes, please contact us at 9622419388.\nThank you.`;
- return phone?`https://wa.me/${phone}?text=${encodeURIComponent(message)}`:'#';
+function whatsappUrl(row) {
+  const raw = String(row.phone || '').replace(/\D/g, '');
+  const phone = raw.length === 10 ? '91' + raw : raw;
+
+  const status = String(row.status || 'Pending');
+  const date = String(row.preferred_date || '');
+  const time = String(row.preferred_time || '');
+
+  let message = '';
+
+  if (status === 'Rescheduled') {
+    message = `Assalamualaikum ${row.name || ''},
+
+Your appointment at AQ Wellness & Aesthetics Centre has been rescheduled.
+
+Service: ${row.service || ''}
+New Date: ${date}
+New Time: ${time}
+
+Please confirm your availability.
+
+Contact: 9622419388 / 7006265422
+Thank you.`;
+
+  } else if (status === 'Cancelled' || status === 'Rejected') {
+    message = `Assalamualaikum ${row.name || ''},
+
+Your appointment request for ${row.service || ''} has been ${status.toLowerCase()}.
+
+For assistance, please contact AQ Wellness & Aesthetics Centre.
+
+9622419388 / 7006265422`;
+
+  } else {
+    message = `Assalamualaikum ${row.name || ''},
+
+Your appointment at AQ Wellness & Aesthetics Centre is confirmed.
+
+Service: ${row.service || ''}
+Date: ${date}
+Time: ${time}
+
+We look forward to welcoming you.
+
+Contact: 9622419388 / 7006265422
+Thank you.`;
+  }
+
+  return phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+    : '#';
 }
 function renderRequests(){
  const q=adminSelect('#search').value.trim().toLowerCase(), f=adminSelect('#status-filter').value;
