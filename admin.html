@@ -67,49 +67,23 @@ function whatsappUrl(row) {
   const raw = String(row.phone || '').replace(/\D/g, '');
   const phone = raw.length === 10 ? '91' + raw : raw;
 
-  const status = String(row.status || 'Pending');
   const date = row.preferred_date
-  ? new Date(row.preferred_date + 'T00:00:00').toLocaleDateString('en-IN', {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric'
-    })
-  : '';
+    ? new Date(row.preferred_date + 'T00:00:00').toLocaleDateString('en-IN', {
+        day: '2-digit', month: 'long', year: 'numeric'
+      })
+    : '';
 
-const time = row.preferred_time
-  ? new Date('2000-01-01T' + row.preferred_time).toLocaleTimeString('en-IN', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    })
-  : '';
+  const time = row.preferred_time
+    ? new Date('2000-01-01T' + row.preferred_time).toLocaleTimeString('en-IN', {
+        hour: 'numeric', minute: '2-digit', hour12: true
+      })
+    : '';
+
+  const status = String(row.status || 'Pending');
 
   let message = '';
 
-  if (status === 'Rescheduled') {
-    message = `Assalamualaikum ${row.name || ''},
-
-Your appointment at AQ Wellness & Aesthetics Centre has been rescheduled.
-
-Service: ${row.service || ''}
-New Date: ${date}
-New Time: ${time}
-
-Please confirm your availability.
-
-Contact: 9622419388 / 7006265422
-Thank you.`;
-
-  } else if (status === 'Cancelled' || status === 'Rejected') {
-    message = `Assalamualaikum ${row.name || ''},
-
-Your appointment request for ${row.service || ''} has been ${status.toLowerCase()}.
-
-For assistance, please contact AQ Wellness & Aesthetics Centre.
-
-9622419388 / 7006265422`;
-
-  } else {
+  if (status === 'Confirmed') {
     message = `Assalamualaikum ${row.name || ''},
 
 Your appointment at AQ Wellness & Aesthetics Centre is confirmed.
@@ -122,6 +96,35 @@ We look forward to welcoming you.
 
 Contact: 9622419388 / 7006265422
 Thank you.`;
+  } else if (status === 'Rescheduled') {
+    message = `Assalamualaikum ${row.name || ''},
+
+Your appointment at AQ Wellness & Aesthetics Centre has been rescheduled.
+
+Service: ${row.service || ''}
+New Date: ${date}
+New Time: ${time}
+
+Please confirm your availability.
+
+Contact: 9622419388 / 7006265422
+Thank you.`;
+  } else if (status === 'Cancelled' || status === 'Rejected') {
+    message = `Assalamualaikum ${row.name || ''},
+
+Your appointment request at AQ Wellness & Aesthetics Centre has been cancelled.
+
+For assistance or a new appointment, please contact us.
+
+Contact: 9622419388 / 7006265422
+Thank you.`;
+  } else {
+    message = `Assalamualaikum ${row.name || ''},
+
+Your appointment request has been received. Our team will contact you shortly.
+
+AQ Wellness & Aesthetics Centre
+Contact: 9622419388 / 7006265422`;
   }
 
   return phone
