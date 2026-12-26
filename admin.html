@@ -109,12 +109,32 @@ Please confirm your availability.
 
 Contact: 9622419388 / 7006265422
 Thank you.`;
-  } else if (status === 'Cancelled' || status === 'Rejected') {
-    message = `Assalamualaikum ${row.name || ''},
+  } else if (status === 'Rejected') {
+  message = `Assalamualaikum ${row.name || ''},
 
-Your appointment request at AQ Wellness & Aesthetics Centre has been cancelled.
+We regret to inform you that your appointment request at AQ Wellness & Aesthetics Centre could not be accepted.
 
-For assistance or a new appointment, please contact us.
+For assistance or another appointment, please contact us.
+
+Contact: 9622419388 / 7006265422
+Thank you.`;
+
+} else if (status === 'Cancelled') {
+  message = `Assalamualaikum ${row.name || ''},
+
+Your appointment at AQ Wellness & Aesthetics Centre has been cancelled.
+
+For a new appointment, please contact us.
+
+Contact: 9622419388 / 7006265422
+Thank you.`;
+
+} else if (status === 'Completed') {
+  message = `Assalamualaikum ${row.name || ''},
+
+Thank you for visiting AQ Wellness & Aesthetics Centre.
+
+We hope you had a pleasant experience. We look forward to welcoming you again.
 
 Contact: 9622419388 / 7006265422
 Thank you.`;
@@ -139,7 +159,7 @@ function renderRequests(){
   let actions='';
   if(st==='Pending'){
    actions=`<button class="act-confirm" data-action="Confirmed" data-id="${r.id}">Confirm</button><button class="act-reject" data-action="Rejected" data-id="${r.id}">Reject</button><button class="act-reschedule" data-action="Reschedule" data-id="${r.id}">Reschedule</button><button class="act-archive" data-action="Archived" data-id="${r.id}">Archive</button>`;
-  }else if(st==='Confirmed'||st==='Rescheduled'){
+  }else if(['Confirmed','Rescheduled','Rejected','Completed','Cancelled'].includes(st)){
    actions=`<a class="btn" style="padding:7px 9px;font-size:12px" target="_blank" rel="noopener" href="${whatsappUrl(r)}">WhatsApp</a><button class="act-reschedule" data-action="Manage" data-id="${r.id}">Manage</button>`;
   }else{
    actions=`<button class="act-reschedule" data-action="Manage" data-id="${r.id}">Manage</button>`;
