@@ -71,37 +71,29 @@ function whatsappUrl(row) {
     ? new Date(row.preferred_date + 'T00:00:00').toLocaleDateString('en-IN', {
         day: '2-digit', month: 'long', year: 'numeric'
       })
-    : '';
+    : 'Not specified';
 
   const time = row.preferred_time
-    ? new Date('2000-01-01T' + row.preferred_time).toLocaleTimeString('en-IN', {
-        hour: 'numeric', minute: '2-digit', hour12: true
-      })
-    : '';
+    ? (() => {
+        const [h, m] = row.preferred_time.split(':').map(Number);
+        return new Date(2000, 0, 1, h, m).toLocaleTimeString('en-IN', {
+          hour: 'numeric', minute: '2-digit', hour12: true
+        });
+      })()
+    : 'Not specified';
 
-  const status = String(row.status || 'Pending');
+  const name = row.name || 'Customer';
+  const service = row.service || 'Appointment';
+  const status = row.status || 'Pending';
 
   let message = '';
 
-  if (status === 'Confirmed') {
-    message = `Assalamualaikum ${row.name || ''},
-
-Your appointment at AQ Wellness & Aesthetics Centre is confirmed.
-
-Service: ${row.service || ''}
-Date: ${date}
-Time: ${time}
-
-We look forward to welcoming you.
-
-Contact: 9622419388 / 7006265422
-Thank you.`;
-  } else if (status === 'Rescheduled') {
-    message = `Assalamualaikum ${row.name || ''},
+  if (status === 'Rescheduled') {
+    message = `Assalamualaikum ${name},
 
 Your appointment at AQ Wellness & Aesthetics Centre has been rescheduled.
 
-Service: ${row.service || ''}
+Service: ${service}
 New Date: ${date}
 New Time: ${time}
 
@@ -109,47 +101,67 @@ Please confirm your availability.
 
 Contact: 9622419388 / 7006265422
 Thank you.`;
-  } else if (status === 'Rejected') {
-  message = `Assalamualaikum ${row.name || ''},
 
-We regret to inform you that your appointment request at AQ Wellness & Aesthetics Centre could not be accepted.
-
-For assistance or another appointment, please contact us.
-
-Contact: 9622419388 / 7006265422
-Thank you.`;
-
-} else if (status === 'Cancelled') {
-  message = `Assalamualaikum ${row.name || ''},
+  } else if (status === 'Cancelled') {
+    message = `Assalamualaikum ${name},
 
 Your appointment at AQ Wellness & Aesthetics Centre has been cancelled.
+
+Service: ${service}
+Date: ${date}
+Time: ${time}
 
 For a new appointment, please contact us.
 
 Contact: 9622419388 / 7006265422
 Thank you.`;
 
-} else if (status === 'Completed') {
-  message = `Assalamualaikum ${row.name || ''},
+  } else if (status === 'Rejected') {
+    message = `Assalamualaikum ${name},
 
-Thank you for visiting AQ Wellness & Aesthetics Centre.
+We regret to inform you that your appointment request at AQ Wellness & Aesthetics Centre could not be accepted.
 
-We hope you had a pleasant experience. We look forward to welcoming you again.
+Service: ${service}
+Requested Date: ${date}
+Requested Time: ${time}
+
+Please contact us for assistance with another appointment.
 
 Contact: 9622419388 / 7006265422
 Thank you.`;
+
+  } else if (status === 'Completed') {
+    message = `Assalamualaikum ${name},
+
+Thank you for visiting AQ Wellness & Aesthetics Centre.
+
+Your appointment has been marked as completed.
+
+Service: ${service}
+Date: ${date}
+Time: ${time}
+
+We appreciate your visit and look forward to welcoming you again.
+
+Contact: 9622419388 / 7006265422
+Thank you.`;
+
   } else {
-    message = `Assalamualaikum ${row.name || ''},
+    message = `Assalamualaikum ${name},
 
-Your appointment request has been received. Our team will contact you shortly.
+Your appointment at AQ Wellness & Aesthetics Centre is confirmed.
 
-AQ Wellness & Aesthetics Centre
-Contact: 9622419388 / 7006265422`;
+Service: ${service}
+Date: ${date}
+Time: ${time}
+
+We look forward to welcoming you.
+
+Contact: 9622419388 / 7006265422
+Thank you.`;
   }
 
-  return phone
-    ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
-    : '#';
+  return phone ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}` : '#';
 }
 function renderRequests(){
  const q=adminSelect('#search').value.trim().toLowerCase(), f=adminSelect('#status-filter').value;
@@ -161,9 +173,11 @@ function renderRequests(){
    actions=`<button class="act-confirm" data-action="Confirmed" data-id="${r.id}">Confirm</button><button class="act-reject" data-action="Rejected" data-id="${r.id}">Reject</button><button class="act-reschedule" data-action="Reschedule" data-id="${r.id}">Reschedule</button><button class="act-archive" data-action="Archived" data-id="${r.id}">Archive</button>`;
   }else if(['Confirmed','Rescheduled','Rejected','Completed','Cancelled'].includes(st)){
    actions=`<a class="btn" style="padding:7px 9px;font-size:12px" target="_blank" rel="noopener" href="${whatsappUrl(r)}">WhatsApp</a><button class="act-reschedule" data-action="Manage" data-id="${r.id}">Manage</button>`;
-  }else{
-   actions=`<button class="act-reschedule" data-action="Manage" data-id="${r.id}">Manage</button>`;
-  }
+  }else if(['Rejected','Completed','Cancelled'].includes(st)){
+  actions=`<a class="btn" style="padding:7px 9px;font-size:12px" target="_blank" rel="noopener" href="${whatsappUrl(r)}">WhatsApp</a><button class="act-reschedule" data-action="Manage" data-id="${r.id}">Manage</button>`;
+}else{
+  actions=`<button class="act-reschedule" data-action="Manage" data-id="${r.id}">Manage</button>`;
+}
   return `<tr><td>${escapeHtml(r.created_at?new Date(r.created_at).toLocaleString():'')}</td><td>${escapeHtml(r.name)}</td><td><a href="tel:${escapeHtml(r.phone)}">${escapeHtml(r.phone)}</a></td><td>${escapeHtml(r.service)}</td><td>${escapeHtml(r.preferred_date)}</td><td>${escapeHtml(r.preferred_time)}</td><td><span class="status-pill">${escapeHtml(st)}</span></td><td><div class="admin-actions">${actions}</div></td></tr>`;
  }).join(''):'<tr><td colspan="8">No matching appointment requests.</td></tr>';
  adminSelect('#requests').querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>handleAction(b.dataset.action,b.dataset.id)));
