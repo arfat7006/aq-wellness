@@ -23,23 +23,23 @@
 <script src="config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="script.js"></script>
 <script>
 let adminClient=null, allRequests=[];
-const $=s=>document.querySelector(s);
+const adminSelect=s=>document.querySelector(s);
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function showLoginMessage(msg){$('#login-status').textContent=msg;}
+function showLoginMessage(msg){adminSelect('#login-status').textContent=msg;}
 document.addEventListener('DOMContentLoaded',async()=>{
  const cfg=window.AQ_CONFIG||{};
  if(!cfg.supabaseUrl||!cfg.supabaseAnonKey||!window.supabase){showLoginMessage('Database configuration missing. Keep config.js in the website root and check its Supabase settings.');return;}
  adminClient=window.supabase.createClient(String(cfg.supabaseUrl).trim().replace(/\/+$/,''),String(cfg.supabaseAnonKey).trim());
- $('#login-form').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));showLoginMessage('Signing in…');const {error}=await adminClient.auth.signInWithPassword({email:d.email,password:d.password});if(error){showLoginMessage(error.message);return;}await loadRequests();});
- $('#logout').addEventListener('click',async()=>{await adminClient.auth.signOut();$('#dashboard').hidden=true;$('#login-panel').hidden=false;showLoginMessage('You have signed out.');});
- $('#refresh').addEventListener('click',loadRequests);$('#search').addEventListener('input',renderRequests);$('#status-filter').addEventListener('change',renderRequests);
+ adminSelect('#login-form').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));showLoginMessage('Signing in…');const {error}=await adminClient.auth.signInWithPassword({email:d.email,password:d.password});if(error){showLoginMessage(error.message);return;}await loadRequests();});
+ adminSelect('#logout').addEventListener('click',async()=>{await adminClient.auth.signOut();adminSelect('#dashboard').hidden=true;adminSelect('#login-panel').hidden=false;showLoginMessage('You have signed out.');});
+ adminSelect('#refresh').addEventListener('click',loadRequests);adminSelect('#search').addEventListener('input',renderRequests);adminSelect('#status-filter').addEventListener('change',renderRequests);
  const {data:{session},error}=await adminClient.auth.getSession();if(error){showLoginMessage(error.message);return;}if(session)await loadRequests();
 });
 async function loadRequests(){
- $('#dash-status').textContent='Loading appointment requests…';
+ adminSelect('#dash-status').textContent='Loading appointment requests…';
  const {data,error}=await adminClient.from('appointment_requests').select('*').order('created_at',{ascending:false}).limit(500);
- if(error){$('#dash-status').textContent='Could not load requests: '+error.message;return;}
- allRequests=data||[];$('#login-panel').hidden=true;$('#dashboard').hidden=false;$('#dash-status').textContent=`${allRequests.length} appointment request(s) loaded.`;renderRequests();
+ if(error){adminSelect('#dash-status').textContent='Could not load requests: '+error.message;return;}
+ allRequests=data||[];adminSelect('#login-panel').hidden=true;adminSelect('#dashboard').hidden=false;adminSelect('#dash-status').textContent=`${allRequests.length} appointment request(s) loaded.`;renderRequests();
 }
 function whatsappUrl(row){
  const raw=String(row.phone||'').replace(/\D/g,'');
@@ -50,9 +50,9 @@ function whatsappUrl(row){
  return phone?`https://wa.me/${phone}?text=${encodeURIComponent(message)}`:'#';
 }
 function renderRequests(){
- const q=$('#search').value.trim().toLowerCase(), f=$('#status-filter').value;
+ const q=adminSelect('#search').value.trim().toLowerCase(), f=adminSelect('#status-filter').value;
  const rows=allRequests.filter(r=>(!f||(r.status||'Pending')===f)&&(!q||[r.name,r.phone,r.service].some(x=>String(x||'').toLowerCase().includes(q))));
- $('#requests').innerHTML=rows.length?rows.map(r=>{
+ adminSelect('#requests').innerHTML=rows.length?rows.map(r=>{
   const st=r.status||'Pending';
   let actions='';
   if(st==='Pending'){
@@ -64,7 +64,7 @@ function renderRequests(){
   }
   return `<tr><td>${escapeHtml(r.created_at?new Date(r.created_at).toLocaleString():'')}</td><td>${escapeHtml(r.name)}</td><td><a href="tel:${escapeHtml(r.phone)}">${escapeHtml(r.phone)}</a></td><td>${escapeHtml(r.service)}</td><td>${escapeHtml(r.preferred_date)}</td><td>${escapeHtml(r.preferred_time)}</td><td><span class="status-pill">${escapeHtml(st)}</span></td><td><div class="admin-actions">${actions}</div></td></tr>`;
  }).join(''):'<tr><td colspan="8">No matching appointment requests.</td></tr>';
- $('#requests').querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>handleAction(b.dataset.action,b.dataset.id)));
+ adminSelect('#requests').querySelectorAll('button[data-action]').forEach(b=>b.addEventListener('click',()=>handleAction(b.dataset.action,b.dataset.id)));
 }
 async function handleAction(action,id){
  const row=allRequests.find(r=>String(r.id)===String(id));if(!row)return;
