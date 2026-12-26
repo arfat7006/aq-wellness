@@ -68,8 +68,21 @@ function whatsappUrl(row) {
   const phone = raw.length === 10 ? '91' + raw : raw;
 
   const status = String(row.status || 'Pending');
-  const date = String(row.preferred_date || '');
-  const time = String(row.preferred_time || '');
+  const date = row.preferred_date
+  ? new Date(row.preferred_date + 'T00:00:00').toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    })
+  : '';
+
+const time = row.preferred_time
+  ? new Date('2000-01-01T' + row.preferred_time).toLocaleTimeString('en-IN', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    })
+  : '';
 
   let message = '';
 
