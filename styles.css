@@ -20,3 +20,5 @@
 /* Corrected AQ homepage assets and mobile brand sizing */
 .hero{background-image:linear-gradient(90deg,rgba(12,48,36,.88) 0%,rgba(12,48,36,.62) 48%,rgba(12,48,36,.12) 100%),url("images/aq-hero-banner.png");background-position:center;background-size:cover}
 @media(max-width:700px){.hero{background-image:linear-gradient(90deg,rgba(12,48,36,.86),rgba(12,48,36,.45)),url("images/aq-hero-banner.png");background-position:58% center}.brand{gap:8px}.brand-logo{object-fit:contain}}
+
+.tile-img img{width:100%;height:100%;object-fit:cover}
